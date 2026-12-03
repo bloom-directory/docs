@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap');
+
 /*
  * Vocs already shows the header logo link below the large-screen sidebar
  * breakpoint and hides it on desktop when the sidebar is present. Match that
@@ -45,4 +47,22 @@
 .bloom-expected-output + div,
 .bloom-expected-output + pre {
   margin-top: 0 !important;
+}
+
+/* Page and section titles use the Bloom display serif. */
+article h1,
+article h2 {
+  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  word-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+article h1 {
+  font-size: 3rem;
+}
+
+article h2 {
+  font-size: 2.25rem;
 }
