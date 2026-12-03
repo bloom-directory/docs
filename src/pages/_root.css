@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
 
 /*
  * Vocs already shows the header logo link below the large-screen sidebar
@@ -65,4 +65,21 @@ article h1 {
 
 article h2 {
   font-size: 2.25rem;
+}
+
+.bloom-wordmark {
+  margin: -3rem 0 -1.5rem;
+  font-family: "Instrument Serif", "Times New Roman", serif;
+  font-size: clamp(5rem, 16vw, 15rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.04em !important;
+  line-height: 0.85;
+  color: light-dark(#141310, #f1ece1);
+}
+
+.bloom-wordmark-slash {
+  color: light-dark(#8a2a3a, #c4586c);
+  font-style: normal;
+  letter-spacing: -0.04em !important;
 }
