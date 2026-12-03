@@ -21,7 +21,7 @@
   ·
   <a href="https://docs.bloom.directory/wallet/use-cases"><strong>Use cases</strong></a>
   ·
-  <a href="https://bloom.directory/SKILL.md"><strong>Agent setup skill</strong></a>
+  <a href="https://bloom.directory/SETUP.md"><strong>Agent setup guide</strong></a>
 </p>
 
 This repository holds the user-facing documentation for Bloom, which turns financial workflows into a directory your agent can inspect, program against, and write to with ordinary filesystem tools. Today those workflows run on EVM-compatible chains and native Solana through self-custodial wallets with explicit numbered HD accounts; reads are onchain queries, writes are staged wallet intents, and every meaningful action leaves reviewable files behind.
@@ -45,7 +45,7 @@ Bloom is **experimental, unaudited alpha software**. Treat docs examples as work
 - **Bloom website:** https://bloom.directory
 - **Bloom runtime repo:** https://github.com/bloom-directory/bloom
 - **Docs repo:** https://github.com/bloom-directory/docs
-- **Agent setup skill:** https://bloom.directory/SKILL.md
+- **Agent setup guide:** https://bloom.directory/SETUP.md
 
 ## Local development
 

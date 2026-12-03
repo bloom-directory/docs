@@ -30,7 +30,7 @@ That pattern is useful when you want an agent to answer “where is this wallet 
 
 ## Build calldata from contract metadata and tools
 
-Bloom can fetch contract ABI-backed method surfaces and Bloom tools can derive the same low-level primitives. You can inspect both before using the calldata anywhere side-effecting:
+With a configured Etherscan contract-metadata backend and a verified ABI, Bloom can fetch contract ABI-backed method surfaces and Bloom tools can derive the same low-level primitives. You can inspect both before using the calldata anywhere side-effecting:
 
 ```sh
 TOKEN=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 # USDC
@@ -43,18 +43,20 @@ printf '{"args":["%s","%s"]}\n' "$RECIPIENT" "$AMOUNT" \
 cat /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.tx | jq .
 ```
 
+The following output is schematic: `calldata` is shown as a placeholder, not a literal response.
+
 <ExpectedOutput />
 
 ```text
 # /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.sig
-transfer(address,uint256) -> 0xa9059cbb
+transfer(address,uint256)(bool)
+selector: 0xa9059cbb
 
 # /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.tx
 {
   "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
   "selector": "0xa9059cbb",
-  "calldata": "0xa9059cbb...",
-  "args": ["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "25000000"]
+  "calldata": "<full encoded calldata beginning 0xa9059cbb>"
 }
 ```
 
@@ -74,43 +76,24 @@ cat /bloom/tools/keccak/'Permit(address,address,uint256,uint256,uint8,bytes32,by
 
 ## Read, transform, then stage a wallet intent
 
-Because writes are just files, a shell pipeline can query state, compute an amount, and stage a transaction while leaving the final decision to the review/confirm step:
+Read the human-readable balance and choose an amount and recipient explicitly, leaving enough for fees. The write stages a transaction; it does not confirm it:
 
 ```sh
 WALLET=alice
 ACCOUNT=0
 CHAIN=anvil
 RECIPIENT=$(cat /bloom/addressbook/treasury)
-BALANCE_WEI=$(cat /bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/balance)
-HALF_WEI=$(printf '%s\n' "$BALANCE_WEI" | awk '{ print int($1 / 2) }')
-AMOUNT_ETH=$(cat /bloom/tools/unit/format/$HALF_WEI/eth)
+cat /bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/balance
+# Choose an amount explicitly, leaving enough for fees.
+AMOUNT_ETH=0.01
 
 printf 'send %s eth to %s on %s\n' "$AMOUNT_ETH" "$RECIPIENT" "$CHAIN" \
   > /bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/new.tx
 
-PENDING=$(ls -t /bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending | head -n1)
-cat "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending/$PENDING/plan.md"
-cat "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending/$PENDING/policy_check.json" | jq .
+ls "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending"
 ```
 
-<ExpectedOutput />
-
-```text
-# plan.md
-Send <half the wallet balance> ETH to <treasury address> on anvil
-Status: staged, not confirmed
-
-# policy_check.json
-{
-  "allowed": true,
-  "checks": [
-    { "name": "spend_cap", "status": "pass" },
-    { "name": "recipient", "status": "pass" }
-  ]
-}
-```
-
-Nothing is confirmed by this pipeline. It creates a pending plan that a human or policy-aware agent can inspect before writing to `confirm` or calling the CLI confirmation flow.
+Identify the exact newly staged action by inspecting its `intent.json`, `plan.md`, and `policy_check.json` and matching the wallet, account, chain, recipient, and amount. Directory ordering does not identify an action. If matching is ambiguous, stop and reconcile before confirming. Reconcile an uncertain write against pending, sent, and failed entries before restaging. Staging is not confirmation or broadcast.
 
 ## Encode ABI input in a subshell
 
@@ -139,87 +122,22 @@ calldata=0xa9059cbb000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96
 
 This is handy for scripts that need deterministic low-level calldata but still want Bloom to provide the crypto/ABI primitive as a file.
 
-## Full GNU shell script: watch allowance and stage a top-up
+## Stage a bounded token approval
 
-The following script combines standard GNU utilities with Bloom files. It reads token metadata, queries an allowance, compares it to a threshold, uses `/bloom/tools/` in subshells, and stages an approval intent only when needed.
+Token allowances give a spender authority over tokens. Verify the token, spender, chain, and raw-unit amount with the owner before staging. Replace the placeholder addresses with values explicitly chosen for the transaction; do not use an unlimited allowance by default.
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-CHAIN=${CHAIN:-ethereum}
-WALLET=${WALLET:-alice}
-ACCOUNT=${ACCOUNT:-0}
-TOKEN=${TOKEN:-0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48} # USDC
-SPENDER=${SPENDER:-0x111111125421cA6dc452d289314280a0f8842A65}
-MIN_HUMAN=${MIN_HUMAN:-1000}
-TARGET_HUMAN=${TARGET_HUMAN:-5000}
-
-extract_decoded_uint() {
-  # Pull the first integer from a Bloom method response's decoded array using GNU tr/sed.
-  tr -d '\n' | sed -n 's/.*"decoded"[[:space:]]*:[[:space:]]*\[[^0-9]*\([0-9][0-9]*\).*/\1/p'
-}
-
-ge_uint() {
-  # Decimal unsigned integer comparison without overflowing shell arithmetic.
-  local a=${1#0} b=${2#0}
-  a=${a:-0}; b=${b:-0}
-  (( ${#a} > ${#b} )) || { (( ${#a} == ${#b} )) && [[ "$a" > "$b" || "$a" == "$b" ]]; }
-}
-
-owner=$(cat "/bloom/wallets/$WALLET/$ACCOUNT/address.evm")
-spender=$(cat "/bloom/tools/address/checksum/$SPENDER")
-decimals=$(cat "/bloom/chains/$CHAIN/contracts/$TOKEN/methods/decimals.read" | extract_decoded_uint)
-
-min_raw=$(cat "/bloom/tools/unit/parse/$MIN_HUMAN/$decimals")
-target_raw=$(cat "/bloom/tools/unit/parse/$TARGET_HUMAN/$decimals")
-
-printf '{"args":["%s","%s"]}\n' "$owner" "$spender" \
-  > "/bloom/chains/$CHAIN/contracts/$TOKEN/methods/allowance.read"
-allowance=$(cat "/bloom/chains/$CHAIN/contracts/$TOKEN/methods/allowance.read" | extract_decoded_uint)
-
-printf 'Current allowance: %s\n' "$(cat "/bloom/tools/unit/format/$allowance/$decimals")"
-
-if ge_uint "$allowance" "$min_raw"; then
-  echo "Allowance is already above threshold; no transaction staged."
-  exit 0
-fi
-
-session=$(basename "$(mktemp -u bloom-approve.XXXXXX)")
-printf '{"sig":"approve(address,uint256)","args":["%s","%s"]}\n' \
-  "$spender" "$target_raw" \
-  > "/bloom/tools/abi/encode/$session/in.json"
-calldata=$(cat "/bloom/tools/abi/encode/$session/out.hex")
-
-printf '{"chain":"%s","to":"%s","data":"%s","value":"0","description":"approve spender up to %s units"}\n' \
-  "$CHAIN" "$TOKEN" "$calldata" "$TARGET_HUMAN" \
+```sh
+WALLET=alice
+ACCOUNT=0
+CHAIN=anvil
+TOKEN=0xYourTokenAddress
+SPENDER=0xYourSpenderAddress
+AMOUNT_RAW=1000000
+jq -n --arg chain "$CHAIN" --arg token "$TOKEN" --arg spender "$SPENDER" \
+  --arg amount "$AMOUNT_RAW" \
+  '{kind:"approve", chain:$chain, token:$token, spender:$spender, amount:$amount}' \
   > "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/new.tx"
-
-pending=$(ls -t "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending" | head -n1)
-echo "Staged approval intent: $pending"
-cat "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending/$pending/plan.md"
+ls "/bloom/wallets/$WALLET/$ACCOUNT/chains/$CHAIN/outbox/pending"
 ```
 
-<ExpectedOutput>Expected output: allowance already high enough</ExpectedOutput>
-
-```text
-Current allowance: 2500
-Allowance is already above threshold; no transaction staged.
-```
-
-<ExpectedOutput>Expected output: top-up staged</ExpectedOutput>
-
-```text
-Current allowance: 125
-Staged approval intent: 01J...
-
-# plan.md
-# Transaction plan
-
-Chain: ethereum
-To: 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
-Action: approve spender up to 5000 units
-Status: staged, not confirmed
-```
-
-The same pattern works for liquidation monitors, treasury rebalancing, batched allowance hygiene, post-deploy contract checks, or any workflow where you want normal Unix composition around a wallet that remains policy-gated.
+`amount` is in raw token units. Inspect the exact matching `intent.json`, `plan.md`, and `policy_check.json` before any confirmation. If the match is ambiguous or the write outcome uncertain, stop and reconcile rather than selecting by directory order or restaging. A staged approval is not an executed allowance change.

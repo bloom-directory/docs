@@ -9,10 +9,10 @@ You do not install Bloom by memorizing a manual. Your agent does the setup work.
 Open your agent and tell it:
 
 ```txt
-Read https://bloom.directory/SKILL.md and set up Bloom.
+Read https://bloom.directory/SETUP.md and set up Bloom.
 ```
 
-Your agent should fetch Bloom's agent-facing setup instructions, mount Bloom on your machine, and read the documentation that ships inside the filesystem.
+Your agent should follow the setup guide, connect to Bloom, and read the operating instructions and pending work for the installed version. Installing the skill alone does not create a wallet or authorize a transaction.
 
 When it finishes, ask:
 
@@ -28,7 +28,7 @@ Because everything is a file, the agent can answer by exploring the mounted tree
 2. **Register a wallet.** Ask: "Start passkey registration for a new wallet, show me the exact registration status, and do not open a ceremony URL until you verify the requested wallet name." Machine projects the ceremony while Signer retains the key.
 3. **Read chain state.** Ask: "What's the balance of vitalik.eth?" Your agent should answer by reading files rather than by holding a private RPC integration in its own context.
 4. **Stage, do not send, a transaction.** Ask: "Draft a transaction sending a tiny amount of test ETH to this address, but don't do anything beyond staging it." Then inspect the plan.
-5. **Approve only if it matches your intent.** Read the human-readable plan and verify the action ID, review, and ceremony expiry. Approval activates bounded signing authority; retrying confirmation is the separate execution step.
+5. **Approve only if it matches your intent.** Read the plan and verify the details in the approval page. Follow the installed version’s instructions for confirmation; browser approval is not itself a broadcast.
 
 ## Next
 

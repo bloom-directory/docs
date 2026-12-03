@@ -11,6 +11,7 @@ Bloom's Machine VFS is normally mounted at `/bloom`. Standard shell tools are th
 | `/bloom/wallets/` | Broker-projected wallet inventories, numbered HD accounts, custody operations, policies, Sealed Approvals, balances, and staged outbox actions. |
 | `/bloom/petals/<name>/` | Installed applications with package-defined routes and capabilities. |
 | `/bloom/requests/` | Free and paid HTTP requests with staged review and confirmation. |
+| `/bloom/outbox/` | Central action projections and correlation records. |
 | `/bloom/watch/<id>/` | Polling subscriptions for balances, blocks, gas, and events. |
 | `/bloom/simulate/<session>/` | EVM `eth_call` and state-override sandboxes without signing or broadcast. |
 | `/bloom/tools/` | Hashes, ABI, RLP, base64, hex, units, EIP-712, and address helpers. |
@@ -28,7 +29,7 @@ Wallet keys and authority do not live in this tree. A wallet is an HD identity w
 
 ```sh
 cat /bloom/chains/base/head/number
-cat /bloom/chains/ethereum/gas
+cat /bloom/chains/ethereum/gas/current.json
 cat /bloom/chains/ethereum/contracts/<address>/abi
 cat /bloom/wallets/alice/accounts.json
 cat /bloom/wallets/alice/0/account.json

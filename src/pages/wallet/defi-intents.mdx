@@ -19,12 +19,21 @@ The current Enso Petal accepts natural-language or JSON intents at its applicati
 
 ```sh
 echo 'swap 100 usdc to eth on base' \
-  > /bloom/petals/enso/intents/alice/new
-ls /bloom/petals/enso/intents/alice
-cat /bloom/petals/enso/intents/alice/<session>/plan.md
-cat /bloom/petals/enso/intents/alice/<session>/simulation.json
-printf 'confirm\n' > /bloom/petals/enso/intents/alice/<session>/confirm
+  > /bloom/petals/enso/intents/alice/0/new
+ls /bloom/petals/enso/intents/alice/0
+cat /bloom/petals/enso/intents/alice/0/<session>/plan.md
+cat /bloom/petals/enso/intents/alice/0/<session>/route.json
+cat /bloom/petals/enso/intents/alice/0/<session>/tx.json
+cat /bloom/petals/enso/intents/alice/0/<session>/simulation.json
 ```
+
+Identify the session by its intent and plan, not directory order; review the route, transaction, and simulation before confirming:
+
+```sh
+printf 'confirm\n' > /bloom/petals/enso/intents/alice/0/<session>/confirm
+```
+
+Petal confirmation stages an outbox action, not a broadcast. If confirmation fails, inspect the session status and reconcile the outbox before retrying.
 
 If an ERC-20 approval is required, the first Petal confirmation stages only the exact-amount approval in the standard wallet outbox. Review and confirm it, wait for a successful receipt, then confirm the Petal session again to simulate and stage the swap.
 

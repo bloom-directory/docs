@@ -27,7 +27,7 @@ Machine may cache authenticated public projections, but those files are not auth
 
 ## HD wallet and chain model
 
-A wallet is a Broker/Signer-managed HD identity, not a single address. Machine projects `wallets/<wallet>/accounts.json`; each numbered account has an `account.json` inventory and account-scoped EVM and Solana public-key paths. Balances, nonces, outboxes, and delegated Petal sessions live beneath that selected account, so a transaction path names the account that owns its key material.
+A wallet is a Broker/Signer-managed HD identity, not a single address. Machine projects `wallets/<wallet>/accounts.json`; each numbered account has an `account.json` inventory and account-scoped EVM and Solana public-key paths. Balances, nonces, transaction outboxes, and delegated Petal sessions are scoped to that account. The separate top-level `/outbox/` projects central actions and correlation records.
 
 EVM chains retain Bloom's intent-driven transaction engine. Solana clusters use a native SOL transfer engine with the same stage → review → confirm → broadcast shape, while preserving Solana-specific message, blockhash, fee, signature, and reconciliation facts. A Solana cluster is configured with a pinned genesis hash, and broadcast is rejected unless the configured and observed cluster identities match.
 

@@ -23,7 +23,7 @@ Replace `31337` with the intended chain ID. This allows Bloom to prepare contrac
 
 ## Start the adapter
 
-Run the adapter from a private location outside the project. It prints an ephemeral RPC URL and the wallet's public sender address:
+In one terminal, start the adapter and leave it running. It writes an ephemeral RPC URL and the wallet's public sender address to a private file outside the project:
 
 ```sh
 umask 077
@@ -37,7 +37,7 @@ Keep `~/.cache/bloom-deploy/rpc.json` private, outside Git, and remove it after 
 
 ## Foundry
 
-Point Foundry at the adapter and use the public sender with `--unlocked`:
+In another terminal, point Foundry at the still-running adapter and use the public sender with `--unlocked`:
 
 ```sh
 FOUNDRY_ETH_RPC_URL="$(jq -r .rpc_url "$HOME/.cache/bloom-deploy/rpc.json")" \
@@ -50,7 +50,7 @@ Use `vm.startBroadcast()` or its public-address overload in scripts. Remove priv
 
 ## Hardhat and Ignition
 
-Configure the project's Bloom network to use remote accounts and read its URL from the same private `rpc.json` file—for example through an environment variable, never a committed config value. Then run its ordinary deployment command:
+In another terminal, configure the project's Bloom network to use remote accounts and read its URL from the same private `rpc.json` file—for example through an environment variable, never a committed config value. Then run its ordinary deployment command:
 
 ```sh
 npm ci
@@ -65,7 +65,7 @@ See the [runnable Bloom deployment example](https://github.com/bloom-directory/b
 
 ## Review, approve, and resume
 
-A tool submission becomes a durable Bloom deployment job. Read its exact plan and complete the projected owner ceremony. Browser approval activates bounded authority; it does not broadcast the transaction by itself.
+A tool submission becomes a durable Bloom deployment job. The adapter terminal prints its plan, job ID, and owner ceremony URL; the deployment tool waits while the owner reviews and completes the ceremony. Use a separate terminal to resume the job. Browser approval activates bounded authority; it does not broadcast the transaction by itself.
 
 Then explicitly continue the same job:
 

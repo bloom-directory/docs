@@ -1,35 +1,25 @@
-
 # Agent setup
 
 The preferred user prompt is:
 
 ```txt
-Read https://bloom.directory/SKILL.md and set up Bloom.
+Read https://bloom.directory/SETUP.md and set up Bloom.
 ```
 
-An agent should then:
+The setup guide installs the released Bloom skill and directs the agent to read it. Installing the skill alone does not install Bloom, create a wallet, or authorize a transaction. The skill's **Connect** step checks for an existing installation first; follow the installation guide only when the user requested installation.
 
-1. Install or build the `bloom` binary.
-2. Start or verify the separately supervised Machine, Broker, and Signer services for the current platform.
-3. Mount Machine's VFS at `/bloom` or the configured mount path.
-4. Inspect `/bloom/docs/README.md`, `/bloom/status/`, and the top-level tree before taking actions.
-5. Explain what it can do and ask before confirming any transaction.
+The mount location varies by installation. The installed version's `AGENTS.md` is the operating contract; `next.md` summarizes wallets and pending work. For a CLI-connected installation, start with:
+
+```sh
+bloom vfs cat /AGENTS.md
+bloom vfs cat /next.md
+```
+
+If the user provided a mount path, read those files there instead. The CLI can also access the same paths without a mount. Never restart or install another Bloom merely because an existing connection failed unless the user requested installation.
 
 ## Rules for agents
 
-- Do not write or use custom signing or broadcast code.
-- Never send private keys, passkey output, recovery material, or custody secrets through Machine, the filesystem, command arguments, or agent context. Sensitive input belongs only in a Broker-hosted ceremony.
-- Read generated plans before asking the user to approve anything.
-- Verify an approval challenge's action ID, exact review, and expiry before opening its `ceremony_url`.
-- Treat unavailable Broker/Signer services, disabled broadcasts, and policy failures as safety signals, not obstacles to bypass.
-
-## Useful discovery commands
-
-```sh
-ls /bloom/
-cat /bloom/docs/README.md
-cat /bloom/status/daemon.json
-cat /bloom/status/backends/summary.json
-ls /bloom/chains
-ls /bloom/tools
-```
+- Never ask for private keys, seed phrases, passwords, or passkey secrets. Sensitive input belongs in the Broker-hosted ceremony, not agent context, command arguments, or logs.
+- Read the plan and give the human the complete approval link unchanged. Follow the installed operating contract for confirmation; browser approval itself is not a broadcast.
+- Treat a policy denial as final. Do not change policy, switch accounts, or use another interface to bypass it.
+- After an error, inspect the outcome before retrying. Never restage a payment while its outcome is unknown.
