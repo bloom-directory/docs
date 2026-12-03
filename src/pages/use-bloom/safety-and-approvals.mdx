@@ -12,7 +12,7 @@ This is the part to actually read. It is the part that keeps you safe.
 2. **Broker checks the plan against policy.** Spend caps, allow-lists, deny-lists, chain restrictions, and approval rules are enforced outside the agent's sandbox and outside Machine. If the plan violates policy, it stops there.
 3. **You read a human-readable plan.** Not a wall of hex: a readable explanation of what will happen, where value moves, and why.
 4. **You approve.** Broker hosts the ceremony and Signer independently verifies it. Approval activates bounded authority; it does not broadcast from the browser.
-5. **You confirm execution.** Machine submits the exact payload to Broker, Signer checks the approval bindings and signs, and Machine broadcasts when permitted.
+5. **The agent confirms execution.** Following the installed operating instructions, the agent confirms the same action; Machine submits the payload to Broker, Signer checks approval bindings and signs, and Machine broadcasts when permitted.
 6. **Bloom logs the action.** Meaningful actions and receipts are written to audit logs you can inspect later.
 
 ## What if my agent gets prompt-injected?
@@ -21,9 +21,9 @@ A manipulated agent can try to stage a bad plan. That is the honest risk.
 
 Bloom reduces the blast radius by keeping private keys inside Signer and authorization inside Broker, outside both the agent's readable world and Machine. A bad plan still has to pass policy and receive a matching, bounded approval before Signer will sign it. That does not make risk zero, but it is much safer than giving an agent unrestricted signing power or secrets in its context window.
 
-When a mounted action exposes `approval_challenge.json`, verify its action ID, exact review, and expiry before opening the single-use `ceremony_url`. Ceremony completion and action execution are deliberately separate.
+Read the exact plan and approval page before approving. The agent should give you the complete approval link unchanged and follow the installed version’s confirmation instructions. Ceremony completion and action execution are separate.
 
-Approval can happen locally in a browser on the Bloom host or remotely through the installation's assigned HTTPS relay. These are distinct passkey origins: a localhost-only passkey cannot approve a hosted link, even in the same browser. If a hosted approval needs a remote passkey, [enroll it deliberately](/wallet/wallets-and-transactions#add-a-passkey-on-another-device) on the same wallet, then retry the same action's confirm rather than restaging it.
+Approval can happen locally in a browser on the Bloom host or remotely through the installation's assigned HTTPS relay. These are distinct passkey origins: a localhost-only passkey cannot approve a hosted link, even in the same browser. If a hosted approval needs a remote passkey, [enroll it deliberately](/wallet/wallets-and-transactions#add-a-passkey-on-another-device) on the same wallet, then follow the installed version’s instructions for the same action rather than restaging it.
 
 Stay skeptical. Read plans before approving them. Keep caps low.
 
