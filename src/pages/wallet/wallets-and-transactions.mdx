@@ -53,12 +53,14 @@ cat /bloom/wallets/alice/0/chains/anvil/balance.json
 
 `account.json` records the public account identity, including available EVM and Solana keys, their fingerprints, and derivation paths. Account number is a stable Signer-chosen derivation identity, not list position: select the matching `number` in `accounts.json`, then verify the fingerprint and path in `account.json`. Account-scoped paths prevent an agent from silently selecting a different derived key.
 
-Create another derived account through the wallet's account-creation control, then read `accounts.json` again to obtain its number before using it:
+When the owner requests another derived account, start its custody ceremony with a unique request ID and read the status:
 
 ```sh
 printf '%s\n' '{"request_id":"<id>"}' > /bloom/wallets/alice/new
-cat /bloom/wallets/alice/accounts.json
+cat /bloom/wallets/alice/new
 ```
+
+In `requests`, match `request_id` and forward that entry's complete `ceremony_url` to the owner, keeping it out of logs. The owner must complete the ceremony. Poll `new` until the matching entry reports `state: "created"`, then read `accounts.json` and verify the returned `number`, fingerprint, and derivation path before use. If the state is `failed`, `expired`, or `cancelled`, start another ceremony with a new request ID only if the owner still wants it.
 
 The request starts one custody ceremony that allocates both EVM and Solana children for the next Signer-chosen account number. Reusing the same request ID resumes that request; do not reuse it for a different account.
 

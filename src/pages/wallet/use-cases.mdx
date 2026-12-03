@@ -43,18 +43,20 @@ printf '{"args":["%s","%s"]}\n' "$RECIPIENT" "$AMOUNT" \
 cat /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.tx | jq .
 ```
 
+The following output is schematic: `calldata` is shown as a placeholder, not a literal response.
+
 <ExpectedOutput />
 
 ```text
 # /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.sig
-transfer(address,uint256) returns (bool)
+transfer(address,uint256)(bool)
 selector: 0xa9059cbb
 
 # /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.tx
 {
   "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
   "selector": "0xa9059cbb",
-  "calldata": "0xa9059cbb..."
+  "calldata": "<full encoded calldata beginning 0xa9059cbb>"
 }
 ```
 
