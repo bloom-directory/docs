@@ -85,7 +85,7 @@ cp /tmp/sol-transfer.json \
   /bloom/wallets/alice/0/chains/solana-mainnet/outbox/new.tx
 ```
 
-Bloom verifies the configured cluster genesis hash before staging and broadcasting. A staged transfer carries the exact message, fee quote, blockhash, and validity height. If its blockhash expires, restage it; approval and signatures are never reused for a replacement.
+Bloom verifies the configured cluster genesis hash before staging and broadcasting. A staged transfer carries the exact message, fee quote, blockhash, and validity height. If its blockhash expires, first reconcile any submission and outcome before creating a replacement; approval and signatures are never reused for a replacement.
 
 ## Review, approve, and confirm
 

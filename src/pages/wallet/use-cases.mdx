@@ -30,7 +30,7 @@ That pattern is useful when you want an agent to answer “where is this wallet 
 
 ## Build calldata from contract metadata and tools
 
-Bloom can fetch contract ABI-backed method surfaces and Bloom tools can derive the same low-level primitives. You can inspect both before using the calldata anywhere side-effecting:
+With a configured Etherscan contract-metadata backend and a verified ABI, Bloom can fetch contract ABI-backed method surfaces and Bloom tools can derive the same low-level primitives. You can inspect both before using the calldata anywhere side-effecting:
 
 ```sh
 TOKEN=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 # USDC
@@ -47,14 +47,14 @@ cat /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.tx | jq .
 
 ```text
 # /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.sig
-transfer(address,uint256) -> 0xa9059cbb
+transfer(address,uint256) returns (bool)
+selector: 0xa9059cbb
 
 # /bloom/chains/ethereum/contracts/$TOKEN/methods/transfer.tx
 {
   "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
   "selector": "0xa9059cbb",
-  "calldata": "0xa9059cbb...",
-  "args": ["0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "25000000"]
+  "calldata": "0xa9059cbb..."
 }
 ```
 

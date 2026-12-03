@@ -33,7 +33,10 @@ Simulation sessions expose `eth_call` and state override workflows without signi
 Use simulation when an agent needs to inspect call effects, debug calldata, or prepare a plan before staging a wallet transaction.
 
 ```sh
-echo '{"chain":"anvil","to":"0x...","data":"0x..."}' > /bloom/simulate/new
-cat /bloom/simulate/<session>/result.json
+echo '{"chain":"anvil","to":"0x0000000000000000000000000000000000000002","value":"0","data":"0x"}' > /bloom/simulate/new
+cat /bloom/simulate/last
+cat /bloom/simulate/<session>/simulation.json
 cat /bloom/simulate/<session>/plan.md
 ```
+
+`last` is shared and may change if another session is created; inspect the session's `intent.json` to identify the intended simulation.
