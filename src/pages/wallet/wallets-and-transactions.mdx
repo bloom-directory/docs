@@ -89,6 +89,8 @@ Bloom verifies the configured cluster genesis hash before staging and broadcasti
 
 ## Review, approve, and confirm
 
+List pending entries, then identify the exact action by inspecting its `intent.json`, plan, and policy check and matching the wallet, account, chain, recipient, and amount. Replace `<id>` below with that entry's ID; never select by list order. If the match is ambiguous, stop and reconcile before confirming.
+
 ```sh
 ls /bloom/wallets/alice/0/chains/anvil/outbox/pending
 cat /bloom/wallets/alice/0/chains/anvil/outbox/pending/<id>/plan.md
