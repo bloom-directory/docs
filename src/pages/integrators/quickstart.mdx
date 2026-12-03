@@ -1,12 +1,15 @@
 
 # Quickstart
 
-This walkthrough uses the mounted `/bloom` filesystem and Bloom's separate-process developer profile. Normal shell tools against the mount are the default interface.
+This walkthrough uses Bloom's separate-process developer profile and mounts its filesystem at `/tmp/bloom-triad-mount`. Normal shell tools against that mount are the default interface; `/bloom` in other examples is an illustrative mount path.
 
 ## Prerequisites
 
 - Rust toolchain, pinned by the Bloom repo.
 - Foundry `anvil` for local devnet transaction tests.
+- A non-root user and sibling `bloom-broker` and `bloom-signer` checkouts alongside `bloom`, or explicitly configured service binary overrides. The launcher builds the required harness binaries.
+- On Linux, `sudo`, `mount.nfs4`, `umount`, and the launcher's narrowly scoped noninteractive mount and unmount permissions for the chosen mountpoint. See the launcher and repository instructions before configuring privileges.
+- Run `bloom init` for the same login before launch: the launcher copies the regular `~/.bloom/config.toml` into the developer Machine home if its config is absent.
 
 ## Build
 
@@ -55,10 +58,10 @@ Verify `requested_name`, then deliberately open or forward the projected `ceremo
 
 ## Stage a local transaction
 
-With Anvil running on `127.0.0.1:8545`:
+Start Anvil on `127.0.0.1:8545`, configure `chains.anvil` in the developer Machine home's `config.toml` (Anvil is not configured by default), restart the launcher, and fund the selected account with test ETH. See the mounted `docs/examples.md` for the exact chain configuration. Then:
 
 ```sh
-echo 'send 0.01 eth to 0x70997970C51812dc3A010C7d01b50e0d17dc79C8 on anvil' \
+echo 'send 0.01 ETH to 0x70997970C51812dc3A010C7d01b50e0d17dc79C8' \
   > wallets/alice/0/chains/anvil/outbox/new.tx
 ```
 
@@ -69,7 +72,13 @@ ls wallets/alice/0/chains/anvil/outbox/pending
 cat wallets/alice/0/chains/anvil/outbox/pending/<id>/plan.md
 ```
 
-Confirm only after reading the plan. If fresh approval is required, inspect that exact action's `approval_challenge.json`, complete the Broker-hosted ceremony, and retry the same confirm. Browser approval never broadcasts by itself.
+Replace `<id>` with the specific entry identified from its intent and plan, not a list position. Confirm only after reviewing it:
+
+```sh
+echo y > wallets/alice/0/chains/anvil/outbox/pending/<id>/confirm
+```
+
+If owner approval is required, read that entry's `plan.md` and `approval_challenge.json`, give the complete ceremony link to the owner, and retry the same confirm; it waits for approval and may send. Browser approval alone never broadcasts. Afterward read `outbox/sent/<id>/receipt.json` under the same account and chain. On an error or missing pending entry, inspect `sent/` and `failed/` and reconcile the outcome before retrying; never restage an uncertain transaction.
 
 ## Inspect Solana from the same account
 
