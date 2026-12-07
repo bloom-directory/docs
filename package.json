@@ -12,7 +12,7 @@
     "@vitejs/plugin-react": "latest",
     "vite": "^8.4.0",
     "vocs": "^2.14.1",
-    "waku": "1.0.0-rc.1"
+    "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
